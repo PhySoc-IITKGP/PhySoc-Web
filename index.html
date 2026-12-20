@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
     <meta name="theme-name" content="hugoplate" />
 
-    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 
-    <title>Physics Society, IIT Kharagpur | PhySoc IITKGP</title>
-    <meta name="keywords" content="IITKGP, Physics, Physics Society, PhySoc" />
-    <meta name="description" content="Official website of the Physics Society at IIT Kharagpur: discover our community, events, resources, team, and opportunities." />
-    <link rel="canonical" href="https://physoc-iitkgp.vercel.app/" />
+    <title>Quantum Computation Cup IIT Kharagpur | PhySoc</title>
+    <meta name="keywords" content="IITKGP, Physics, Physics Society, PhySoc, Quantum Computation Cup, quantum computing, quantum information" />
+    <meta name="description" content="The Quantum Computation Cup at IIT Kharagpur: an inter-disciplinary quantum information and computation competition organised by PhySoc." />
+    <link rel="canonical" href="https://physoc-iitkgp.vercel.app/quantum-computation-cup/" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
     <meta name="geo.region" content="IN-WB" />
     <meta name="geo.placename" content="Kharagpur" />
@@ -31,16 +31,14 @@
           "parentOrganization": {"@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Kharagpur", "url": "https://www.iitkgp.ac.in/"}
         },
         {"@type": "WebSite", "@id": "https://physoc-iitkgp.vercel.app/#website", "url": "https://physoc-iitkgp.vercel.app/", "name": "PhySoc IITKGP", "publisher": {"@id": "https://physoc-iitkgp.vercel.app/#organization"}},
-        {"@type": "WebPage", "url": "https://physoc-iitkgp.vercel.app/", "isPartOf": {"@id": "https://physoc-iitkgp.vercel.app/#website"}, "about": {"@id": "https://physoc-iitkgp.vercel.app/#organization"}}
+        {"@type": "WebPage", "url": "https://physoc-iitkgp.vercel.app/quantum-computation-cup/", "isPartOf": {"@id": "https://physoc-iitkgp.vercel.app/#website"}, "about": {"@id": "https://physoc-iitkgp.vercel.app/#organization"}}
       ]
     }
     </script>
     <meta name="author" content="PhySoc Web Team" />
 
-    <link rel="manifest" href="/manifest.webmanifest" />
-
     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.0.13/css/all.css" integrity="sha384-DNOHZ68U8hZfKXOrtjWvjxusGo9WQnrNx2sqG0tfsghAvtVlRW3tvkXWZh58N9jp" crossorigin="anonymous" />
-    <link rel="stylesheet" href="./css/style.min.75408a616c8d64a93d3b03e345cadd04f72b1cded1cd7b9819149db1a7264234.css" />
+    <link rel="stylesheet" href="../css/style.min.75408a616c8d64a93d3b03e345cadd04f72b1cded1cd7b9819149db1a7264234.css" />
 
     <style>
       /* Universal Font Consistency */
@@ -62,12 +60,9 @@
         z-index: 20 !important;
       }
 
-      .header::before,
-      .header::after,
-      footer::before,
-      footer::after,
-      .calendar-dynamic-box::before,
-      .calendar-dynamic-box::after {
+      .header::before, .header::after,
+      footer::before, footer::after,
+      .calendar-dynamic-box::before, .calendar-dynamic-box::after {
         content: "" !important;
         position: absolute !important;
         inset: 0 !important;
@@ -75,42 +70,26 @@
         pointer-events: none !important;
       }
 
-      .header::before,
-      footer::before,
-      .calendar-dynamic-box::before {
+      .header::before, footer::before, .calendar-dynamic-box::before {
         background: linear-gradient(90deg, #ffffff 0%, #b0d3e4 40%, #3E7B9D 100%) !important;
         animation: dynamicFlipA 10s ease-in-out infinite !important;
       }
 
-      .header::after,
-      footer::after,
-      .calendar-dynamic-box::after {
+      .header::after, footer::after, .calendar-dynamic-box::after {
         background: linear-gradient(90deg, #3E7B9D 0%, #b0d3e4 60%, #ffffff 100%) !important;
         animation: dynamicFlipB 10s ease-in-out infinite !important;
       }
 
       @keyframes dynamicFlipA {
-        0%, 20% {
-          opacity: 1;
-        }
-        50%, 70% {
-          opacity: 0;
-        }
-        100% {
-          opacity: 1;
-        }
+        0%, 20% { opacity: 1; }
+        50%, 70% { opacity: 0; }
+        100% { opacity: 1; }
       }
 
       @keyframes dynamicFlipB {
-        0%, 20% {
-          opacity: 0;
-        }
-        50%, 70% {
-          opacity: 1;
-        }
-        100% {
-          opacity: 0;
-        }
+        0%, 20% { opacity: 0; }
+        50%, 70% { opacity: 1; }
+        100% { opacity: 0; }
       }
 
       .header .nav-link,
@@ -130,20 +109,15 @@
         transform: translateY(-1px);
       }
 
-      .header .img-light,
-      .header-gradient-home .img-light,
-      .header-gradient-all .img-light {
-        display: block !important;
+      .header .nav-link.active {
+        color: #3E7B9D !important;
       }
 
-      .header .img-dark,
-      .header-gradient-home .img-dark,
-      .header-gradient-all .img-dark {
-        display: none !important;
-      }
+      .header .img-light, .header-gradient-home .img-light, .header-gradient-all .img-light { display: block !important; }
+      .header .img-dark, .header-gradient-home .img-dark, .header-gradient-all .img-dark { display: none !important; }
 
-      /* Hero Banner Slider (3:2 Aspect Ratio) */
-      .hero-slider-container {
+      /* Hero Banner */
+      .events-banner-container {
         position: relative;
         width: 100%;
         max-width: 100%;
@@ -151,24 +125,10 @@
         max-height: 560px;
         overflow: hidden;
         background-color: #1a3a5c;
+        border-radius: 4px;
       }
 
-      .hero-slide {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-        transition: opacity 1s ease-in-out;
-        z-index: 1;
-      }
-
-      .hero-slide.active {
-        opacity: 1;
-        z-index: 2;
-      }
-
-      .hero-slide img {
+      .events-banner-container img {
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -176,192 +136,177 @@
         display: block;
       }
 
-      .hero-overlay-text {
-        position: absolute;
-        left: 28px;
-        bottom: 28px;
-        z-index: 5;
-        background: transparent !important;
-        padding: 0 !important;
-        border: none !important;
-        color: #ffffff;
-        font-weight: 900;
-        font-size: 2rem;
-        letter-spacing: 0.04em;
-        line-height: 1.2;
-        text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85), 0 1px 4px rgba(0,0,0,0.9);
+      /* Primary Top Heading: Matching "What is |Ansatz⟩?" */
+      .main-page-heading {
+        font-size: 2.65rem !important;
+        font-weight: 800 !important;
+        color: #121212 !important;
+        letter-spacing: -0.015em !important;
+        line-height: 1.2 !important;
+        margin-top: 0 !important;
+        margin-bottom: 1.25rem !important;
       }
 
-      .hero-dots {
-        position: absolute;
-        bottom: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 6;
+      /* Section Headings: Matching "Latest issues" */
+      .section-heading {
+        font-size: 2.15rem !important;
+        font-weight: 800 !important;
+        color: #121212 !important;
+        letter-spacing: -0.01em !important;
+        line-height: 1.25 !important;
+        margin-top: 3.25rem !important;
+        margin-bottom: 0.85rem !important;
+      }
+
+      .section-heading.first-heading {
+        margin-top: 0 !important;
+      }
+
+      /* Subhead (e.g., Qualifier, Playoffs) */
+      .sub-heading {
+        font-size: 1.35rem !important;
+        font-weight: 700 !important;
+        color: #121212 !important;
+        margin-top: 1.35rem !important;
+        margin-bottom: 0.5rem !important;
+        line-height: 1.35 !important;
+      }
+
+      /* Body Paragraphs */
+      .content p {
+        font-size: 1.05rem;
+        color: #334155;
+        line-height: 1.8;
+        margin-top: 0;
+        margin-bottom: 0.85rem;
+      }
+
+      /* Bullet Lists */
+      .content ul {
+        margin-top: 0.35rem;
+        margin-bottom: 1rem;
+        padding-left: 1.35rem;
+        list-style-type: disc;
+      }
+
+      .content li {
+        font-size: 1.05rem;
+        color: #334155;
+        line-height: 1.8;
+        margin-bottom: 0.35rem;
+      }
+
+      /* Hyperlinks: Black by default, PhySoc Blue on hover */
+      .content a,
+      .content a:visited {
+        color: #000000 !important;
+        text-decoration: none !important;
+        font-weight: 700 !important;
+        transition: color 0.2s ease !important;
+      }
+
+      .content a:hover,
+      .content a:active {
+        color: #3E7B9D !important;
+      }
+
+      /* 2-Column Side-by-Side Flex Layout */
+      .details-two-col {
         display: flex;
-        gap: 10px;
-      }
-
-      .hero-dot {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.45);
-        border: 1.5px solid #ffffff;
-        cursor: pointer;
-        transition: all 0.3s ease;
-      }
-
-      .hero-dot.active {
-        background: #ffffff;
-        width: 28px;
-        border-radius: 12px;
-      }
-
-      /* Clicks Slider */
-      .clicks-carousel-wrapper {
-        position: relative;
-        display: flex;
-        align-items: center;
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 52px;
         width: 100%;
+        margin-top: 3.25rem;
       }
 
-      .clicks-viewport {
-        overflow: hidden;
+      .col-left {
+        flex: 1 1 56%;
+        width: 56%;
+        min-width: 0;
+      }
+
+      .col-right {
+        flex: 1 1 44%;
+        width: 44%;
+        min-width: 0;
+      }
+
+      @media (max-width: 800px) {
+        .details-two-col {
+          flex-direction: column !important;
+          gap: 2rem !important;
+          margin-top: 2rem !important;
+        }
+        .col-left, .col-right {
+          width: 100% !important;
+          flex: 1 1 100% !important;
+        }
+      }
+
+      /* Flat Image Gallery Grid */
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 14px;
         width: 100%;
-        padding: 10px 0;
+        margin-top: 1rem;
+        margin-bottom: 1.5rem;
       }
 
-      .clicks-track {
-        display: flex;
-        transition: transform 0.5s ease-in-out;
-        gap: 20px;
-      }
-
-      .clicks-card {
-        flex: 0 0 calc(33.333% - 14px);
-        box-sizing: border-box;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-        display: flex;
-        flex-direction: column;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-      }
-
-      .clicks-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-      }
-
-      .clicks-card-img {
+      .gallery-grid img {
         width: 100%;
-        height: 220px;
+        height: 100%;
         object-fit: cover;
         display: block;
       }
 
-      .clicks-card-caption {
-        padding: 14px 16px;
-        font-size: 0.95rem;
-        font-weight: 600;
-        color: #1e293b;
-        text-align: center;
-        border-top: 1px solid #f1f5f9;
-        background: #fafbfc;
-      }
+      .gallery-g1 { grid-column: span 6; height: 260px; }
+      .gallery-g2 { grid-column: span 3; height: 260px; }
+      .gallery-g3 { grid-column: span 3; height: 260px; }
+      .gallery-g4 { grid-column: span 7; height: 290px; }
+      .gallery-g5 { grid-column: span 5; height: 290px; }
 
-      .clicks-nav-btn {
-        width: 44px;
-        height: 44px;
-        flex-shrink: 0;
-        background: #ffffff;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        color: #1e293b;
-        font-size: 1.2rem;
-        transition: all 0.2s ease;
-        z-index: 10;
-      }
-
-      .clicks-nav-btn:hover {
-        background: #3E7B9D;
-        color: #ffffff;
-        border-color: #3E7B9D;
-        transform: scale(1.08);
-      }
-
-      /* Mobile Responsiveness Styles */
       @media (max-width: 900px) {
-        .clicks-card {
-          flex: 0 0 calc(50% - 10px);
-        }
-      }
-
-      @media (max-width: 768px) {
-        /* Makes side-by-side flex layouts stack into a column on mobile */
-        .responsive-flex {
-          flex-direction: column !important;
-          gap: 32px !important;
-        }
-        .responsive-child {
-          width: 100% !important;
-          flex: 1 1 100% !important;
-          padding-left: 0 !important;
-          padding-right: 0 !important;
-        }
+        .gallery-g1 { grid-column: span 12; height: 260px; }
+        .gallery-g2 { grid-column: span 6; height: 220px; }
+        .gallery-g3 { grid-column: span 6; height: 220px; }
+        .gallery-g4 { grid-column: span 12; height: 260px; }
+        .gallery-g5 { grid-column: span 12; height: 260px; }
       }
 
       @media (max-width: 600px) {
-        .clicks-card {
-          flex: 0 0 100%;
-        }
-        .hero-overlay-text {
-          position: absolute;
-          left: 28px;
-          bottom: 28px;
-          z-index: 5;
-          background: transparent !important;
-          padding: 0 !important;
-          border: none !important;
-          color: #ffffff;
-          font-weight: 900;
-          font-size: 2rem;
-          letter-spacing: 0.04em;
-          line-height: 1.2;
-          text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85), 0 1px 4px rgba(0,0,0,0.9);
-        }
+        .gallery-g2, .gallery-g3 { grid-column: span 12; height: 220px; }
       }
+
+      .ket { font-family: "Times New Roman", Times, serif; font-style: italic; }
     </style>
   </head>
   <body>
-    <!-- Header with Dynamic Gradient Transition -->
+    <!-- Header -->
     <header class="header sticky top-0 z-30">
       <nav class="navbar container">
         <div class="order-0">
-          <a class="navbar-brand block" href="./index.html">
+          <a class="navbar-brand block" href="../index.html">
             <img
               fetchpriority="high"
               decoding="async"
               class="img img-light"
               width="250"
               height="40"
-              src="./images/logo_hu_62a2c291369a66f0.webp"
+              src="../images/logo_hu_62a2c291369a66f0.webp"
               alt="PhySoc IITKGP"
-              onerror="this.onerror=null;this.src='./images/logo_hu_2fca4d2ac2314e.jpg';" />
+              onerror="this.onerror=null;this.src='../images/logo_hu_2fca4d2ac2314e.jpg';" />
             <img
               fetchpriority="high"
               decoding="async"
               class="img img-dark"
               width="250"
               height="40"
-              src="./images/logo-darkmode_hu_ce06e59bade57f0d.webp"
+              src="../images/logo-darkmode_hu_ce06e59bade57f0d.webp"
               alt="PhySoc IITKGP"
-              onerror="this.onerror=null;this.src='./images/logo-darkmode_hu_fa721757c615f129.png';" />
+              onerror="this.onerror=null;this.src='../images/logo-darkmode_hu_fa721757c615f129.png';" />
           </a>
         </div>
         
@@ -376,299 +321,161 @@
           <svg id="hide-button" class="h-6 fill-current hidden" viewBox="0 0 20 20">
             <title>Menu Close</title>
             <polygon
-              points="11 9 22 9 22 11 11 11 11 22 9 22 9 11 -2 11 -2 9 9 9 9 -2 11 -2"
+              points="11 9 22 9 22 11 11 11 11 22 9 22 9 11 -2 11 -2"
               transform="rotate(45 10 10)"></polygon>
           </svg>
         </label>
         
-           <ul
+        <ul
           id="nav-menu"
           class="navbar-nav order-3 hidden lg:flex w-full pb-6 lg:order-1 lg:w-auto lg:ml-auto lg:space-x-2 lg:pb-0 xl:space-x-6">
-          <li class="nav-item">
-            <a class="nav-link" href="../index.html">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="../about/index.html">Our Team</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="../events/index.html">Events</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" href="../Ansatz/index.html">Ansatz</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="../resources/index.html">Resources</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="../sponsors/index.html">Sponsors</a>
-          </li>
+          <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="../about/index.html">Our Team</a></li>
+          <li class="nav-item"><a class="nav-link active" href="../events/index.html">Events</a></li>
+          <li class="nav-item"><a class="nav-link" href="../Ansatz/index.html">Ansatz</a></li>
+          <li class="nav-item"><a class="nav-link" href="../resources/index.html">Resources</a></li>
+          <li class="nav-item"><a class="nav-link" href="../sponsors/index.html">Sponsors</a></li>
         </ul>
       </nav>
 
-      <!-- Straight Divider Line Below Navbar -->
       <div class="container">
         <div style="width: 100%; height: 1.5px; background: rgba(18, 18, 18, 0.22); margin: 6px auto;"></div>
       </div>
 
-      <!-- Banner Image Slider (3:2 Ratio with Auto-Rotation & 3 Dots) -->
-      <div class="container pb-14" style="padding-top: 45px;">
-        <div class="hero-slider-container">
-          <!-- Slide 1 -->
-          <div class="hero-slide active">
-            <img src="./images/gallery/group.JPG" alt="PhySoc IIT Kharagpur Banner" />
-          </div>
-          <!-- Slide 2 -->
-          <div class="hero-slide">
-            <img src="./images/gallery/calday.JPG" alt="PhySoc Calendar Celebration" />
-          </div>
-          <!-- Slide 3 -->
-          <div class="hero-slide">
-            <img src="./images/gallery/officers.JPG" alt="PhySoc Officer Gathering" />
-          </div>
-
-          <!-- Overlay Text -->
-          <div class="hero-overlay-text">
-            <div>Phy<span style="color: #63b3ed;">Soc</span></div>
-            <div style="font-size: 0.95rem; font-weight: 600; opacity: 0.9;">@ IITKGP</div>
-          </div>
-
-          <!-- 3 Dot Indicators -->
-          <div class="hero-dots" id="heroDots">
-            <div class="hero-dot active" onclick="setHeroSlide(0)"></div>
-            <div class="hero-dot" onclick="setHeroSlide(1)"></div>
-            <div class="hero-dot" onclick="setHeroSlide(2)"></div>
-          </div>
-        </div>
-      </div>
     </header>
 
     <main>
-      <h1 class="sr-only">Physics Society, IIT Kharagpur</h1>
-      
-      <!-- ══════════════════════════════════════════════════════════
-           SECTION 1: About us
-           Left: Heading + Text paragraphs | Right: Image box
-      ══════════════════════════════════════════════════════════ -->
-      <section class="section py-10 bg-white dark:bg-darkmode-body border-b border-border/40">
-        <div class="container">
-          <div class="responsive-flex" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 48px; width: 100%;">
-            
-            <!-- Left Text Content (58% width) -->
-            <div class="responsive-child" style="flex: 1 1 58%; width: 58%; min-width: 0;">
-              <h2 style="font-size: 2.25rem; font-weight: 800; color: #121212; margin-bottom: 1.25rem; letter-spacing: 0.02em; line-height: 1.2;">
-                About us
-              </h2>
-              <p style="margin-bottom: 1rem; font-size: 1.05rem; color: #334155; line-height: 1.75;">
-              We are the Official Student Society of the Department of Physics, IIT Kharagpur; and consist of passionate undergraduate students who work hard to bring fun events to life in physics.
-              <p>
-              <p style="margin-bottom: 1rem; font-size: 1.05rem; color: #334155; line-height: 1.75;">
-              Our major aims are to connect faculty and students, build a tight-knit community, and make Physics resources, people & ideas accessible to all those who are interested. This is done through a variety of activities, from seminars and research showcases to simply hanging out and playing a game together. We also offer dedicated mentorship to new physics students, actively guiding our juniors for internship and higher study opportunities.
-              <p>
-              <p style="margin: 0; font-size: 1.05rem; color: #334155; line-height: 1.75;">
-              But most of all, we embody the idea of having fun with physics, rather than just reading formulas and theorems. Come to us, not only to talk about different specialized areas of Physics (which we will do of course); but to also talk about the beauty of Physics itself.
-              <p>
-            </div>
-
-            <!-- Right Image Box (42% width) -->
-            <div class="responsive-child" style="flex: 1 1 42%; width: 42%; min-width: 0;">
-              <div style="border: 2px solid rgba(62, 123, 157, 0.35); overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.08); width: 100%; border-radius: 4px;">
-                <img
-                  src="./images/gallery/discuss.png"
-                  alt="About PhySoc IIT Kharagpur"
-                  style="width: 100%; height: 380px; object-fit: cover; display: block;" />
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      <!-- ══════════════════════════════════════════════════════════
-           SECTION 2: Clicks
-           Auto-rotating carousel of 6 photos with captions & navigation
-      ══════════════════════════════════════════════════════════ -->
-      <section class="section py-10 bg-[#f8fafc] dark:bg-darkmode-theme-light border-b border-border/40">
-        <div class="container">
-          
-          <div class="mb-8">
-            <h2 class="text-3xl md:text-4xl font-extrabold text-[#121212] dark:text-white tracking-wide">
-              Clicks
-            </h2>
-          </div>
-
-          <div class="clicks-carousel-wrapper">
-            <!-- Prev Button -->
-            <button class="clicks-nav-btn" onclick="prevClicksSlide()" aria-label="Previous photos" style="margin-right: 12px;">
-              <i class="fa fa-chevron-left"></i>
-            </button>
-
-            <!-- Viewport -->
-            <div class="clicks-viewport">
-              <div class="clicks-track" id="clicksTrack">
-                
-                <!-- Photo 1 -->
-                <div class="clicks-card">
-                  <img src="./images/gallery/badminton.png" alt="Department badminton " class="clicks-card-img" />
-                  <div class="clicks-card-caption">Departmental Badminton Competition </div>
-                </div>
-
-                <!-- Photo 2 -->
-                <a class="clicks-card" href="./integration-bee-iit-kharagpur/index.html" aria-label="Learn more about the Integration Bee">
-                  <img src="./images/gallery/Integrationbee.png" alt="Integration Bee" class="clicks-card-img" />
-                  <div class="clicks-card-caption">Integration Bee</div>
-                </a>
-
-                <!-- Photo 3 -->
-                <div class="clicks-card">
-                  <img src="./images/gallery/calday.JPG" alt="Sir Michael Berry" class="clicks-card-img" />
-                  <div class="clicks-card-caption">A Talk with Sir Michael Berry</div>
-                </div>
-
-                <!-- Photo 4 -->
-                <div class="clicks-card">
-                  <img src="./images/gallery/farewell.png" alt="farewell" class="clicks-card-img" />
-                  <div class="clicks-card-caption">Farewell 2026 Batch</div>
-                </div>
-
-                <!-- Photo 5 -->
-                <div class="clicks-card">
-                  <img src="./images/gallery/pawm.png" alt="pawm" class="clicks-card-img" />
-                  <div class="clicks-card-caption">PhySoc AWM</div>
-                </div>
-
-                <!-- Photo 6 -->
-                <div class="clicks-card">
-                  <img src="./images/gallery/freshers.png" alt="freshers" class="clicks-card-img" />
-                  <div class="clicks-card-caption">Departmental Orientation</div>
-                </div>
-
-              </div>
-            </div>
-
-            <!-- Next Button -->
-            <button class="clicks-nav-btn" onclick="nextClicksSlide()" aria-label="Next photos" style="margin-left: 12px;">
-              <i class="fa fa-chevron-right"></i>
-            </button>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- ══════════════════════════════════════════════════════════
-           SECTION 3: Get IN Touch & Location Map
-           Left: Google Map embed | Right: Join Us button & Contact Info
-      ══════════════════════════════════════════════════════════ -->
       <section class="section py-10 bg-white dark:bg-darkmode-body">
         <div class="container">
-          <div class="responsive-flex" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 48px; width: 100%;">
-            
-            <!-- Left Side: Interactive Map (50% width) -->
-            <div class="responsive-child" style="flex: 1 1 50%; width: 50%; min-width: 0;">
-              <div style="border: 2px solid rgba(62, 123, 157, 0.35); overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.06); height: 420px; width: 100%; border-radius: 4px;">
-                <iframe
-                  title="Department of Physics IIT Kharagpur Location"
-                  src="https://maps.google.com/maps?q=Department+of+Physics+IIT+Kharagpur+Kharagpur+West+Bengal&t=&z=16&ie=UTF8&iwloc=&output=embed"
-                  style="border: 0; width: 100%; height: 100%; display: block;"
-                  allowfullscreen=""
-                  loading="lazy">
-                </iframe>
-              </div>
-            </div>
+          <div class="row">
+            <div class="lg:col-12">
+              <div class="content">
 
-            <!-- Right Side: Get IN Touch Content (50% width) -->
-            <div class="responsive-child" style="flex: 1 1 50%; width: 50%; min-width: 0; padding-left: 10px;">
-              
-              <!-- Heading -->
-              <h2 style="font-size: 2.25rem; font-weight: 800; color: #121212; margin-bottom: 1.25rem; letter-spacing: 0.02em; line-height: 1.2;">
-                Get In Touch
-              </h2>
+                <h1 class="main-page-heading" id="what-is-quantum-computation-cup">What is the Quantum Computation Cup?</h1>
+                <p>
+                  The Quantum Computation Cup is PhySoc IIT Kharagpur’s competition in quantum information and quantum
+                  computation. It sits where physics, mathematics, computer science and electrical engineering meet, and
+                  it is open to students from every department.
+                </p>
+                <p>
+                  You don’t need to have taken a quantum course. If you are comfortable with probability, matrices and a
+                  little logical reasoning, you can follow a qubit from <span class="ket">|0⟩</span> through a
+                  circuit to a measurement. The problems reward understanding over memorised facts.
+                </p>
+                <!-- TODO: once the exam platform is deployed, replace this status line with the registration link. -->
+                <p>
+                  <strong>Registration opens soon.</strong> Details will be shared by PhySoc.
+                </p>
 
-              <!-- Body Text -->
-              <div style="font-size: 1.02rem; color: #334155; line-height: 1.75; display: flex; flex-direction: column; gap: 0.85rem;">
-                <p style="margin: 0;">
-                  Got an idea for an event you want us to run? Have a great quote you heard from a lecturer? Or do you have a question for us?
-                </p>
-                
-                <p style="margin: 0; font-weight: 600;">
-                  Feel free to contact us in whichever way is easiest:
-                </p>
-                
-                <div style="display: flex; flex-direction: column; gap: 0.4rem; padding-top: 0.2rem;">
-                  <p style="margin: 0;">
-                    <strong>Email us at:</strong>
-                    <a href="mailto:phyiitkharagpur@gmail.com" style="color: #3E7B9D; font-weight: 600; text-decoration: underline; margin-left: 4px;">
-                      phyiitkharagpur@gmail.com
-                    </a>
-                  </p>
-                  
-                  <p style="margin: 0;">
-                    <strong>Send us a message on instagram:</strong>
-                    <a href="https://www.instagram.com/PhySoc_IItKGP/" target="_blank" rel="noopener" style="color: #3E7B9D; font-weight: 600; text-decoration: underline; margin-left: 4px;">
-                      @PhySoc_IITKGP
-                    </a>
-                  </p>
-                  
-                  <p style="margin: 0;">
-                  </p>
+                <div class="details-two-col">
+
+                  <!-- LEFT COLUMN: Competition Format -->
+                  <div class="col-left">
+                    <h2 class="section-heading first-heading" id="competition-format">Competition Format</h2>
+
+                    <div class="sub-heading">Preliminary Round</div>
+                    <ul>
+                      <li>Online, remotely proctored examination</li>
+                      <li>30 challenging multiple-choice questions in 90 minutes</li>
+                      <li>Everyone takes it in the same fixed time slot</li>
+                      <li>Top 20 scorers qualify for the Main Cup</li>
+                    </ul>
+
+                    <div class="sub-heading">Main Cup</div>
+                    <ul>
+                      <li>20 qualifiers</li>
+                      <li>Conducted online in a supervised, in-person setting</li>
+                      <li>Format to be announced</li>
+                    </ul>
+                  </div>
+
+                  <!-- RIGHT COLUMN: Event Details -->
+                  <div class="col-right">
+                    <h2 class="section-heading first-heading" id="event-details">Event Details</h2>
+                    <p>
+                      <strong>Preliminary round:</strong> date to be announced<br />
+                      <strong>Main Cup:</strong> date and venue to be announced
+                    </p>
+                    <p>
+                      <strong>Eligibility:</strong> all IIT Kharagpur students, any department and any year.
+                      Register with your <strong>@iitkgp.kgpian.ac.in</strong> institute email.
+                    </p>
+
+                    <h2 class="section-heading" id="what-you-need" style="margin-top: 2rem !important;">What You’ll Need</h2>
+                    <ul>
+                      <li>A laptop or desktop with Google Chrome or Microsoft Edge</li>
+                      <li>A working webcam and a single display</li>
+                      <li>A stable internet connection and a quiet room</li>
+                    </ul>
+                  </div>
+
                 </div>
+
+                <h2 class="section-heading" id="syllabus">Syllabus</h2>
+                <p>
+                  Questions are interdisciplinary, drawing on physics, mathematics, computer science and electrical
+                  engineering. They cover:
+                </p>
+                <ul>
+                  <li>Probability &amp; statistics</li>
+                  <li>Linear algebra &amp; matrices</li>
+                  <li>Basic quantum mechanics</li>
+                  <li>Qubits &amp; quantum gates</li>
+                  <li>Quantum measurement</li>
+                  <li>Quantum information theory</li>
+                  <li>Classical information theory</li>
+                  <li>Data interpretation &amp; analysis</li>
+                  <li>Logical &amp; mathematical reasoning</li>
+                </ul>
+
+                <h2 class="section-heading" id="fair-play">Fair Play &amp; Proctoring</h2>
+                <p>
+                  To keep the online preliminary round fair, the exam page takes occasional webcam and screen
+                  snapshots at random times. It also notes when the exam tab is left or full screen is exited. The
+                  microphone is never used.
+                </p>
+                <p>
+                  <strong>No automatic disqualifications.</strong> Anything unusual is flagged for review, and a PhySoc organiser looks at it before any decision is made. A full privacy and monitoring notice will be shared before registration opens.
+                </p>
+
+                <h2 class="section-heading" id="questions-about-quantum-computation-cup">Questions about the Quantum Computation Cup?</h2>
+                <p>
+                  Email: <a href="mailto:phyiitkharagpur@gmail.com">phyiitkharagpur@gmail.com</a>
+                </p>
+
               </div>
-
             </div>
-
           </div>
         </div>
       </section>
-
     </main>
 
-    <!-- Footer with Dynamic Gradient Transition -->
+    <!-- Footer -->
     <footer style="border-top: 1px solid rgba(62, 123, 157, 0.25);">
       <div class="container">
         <div class="row items-center py-10">
           <div class="lg:col-3 mb-8 text-center lg:mb-0 lg:text-left">
-            <img src="./images/ocf-hosted-penguin.svg" alt="PhySoc" style="border: 0; max-height: 125px; width: auto; display: inline-block;" />
+            <img src="../images/ocf-hosted-penguin.svg" alt="PhySoc" style="border: 0; max-height: 125px; width: auto; display: inline-block;" />
           </div>
           <div class="lg:col-6 mb-8 text-center lg:mb-0">
-            <ul>
-            </ul>
+            <ul></ul>
           </div>
           <div class="lg:col-3 mb-8 text-center lg:mb-0 lg:mt-0 flex flex-col items-center lg:items-end justify-center">
             <div class="inline-flex flex-col items-center text-center">
               <p class="font-bold text-base mb-2.5 tracking-wide" style="color: #121212 !important; margin: 0 0 0.5rem 0; width: 100%; text-align: center;">Follow Us</p>
               <ul class="social-icons flex items-center justify-center gap-3 m-0 p-0">
                 <li>
-                  <a
-                    target="_blank"
-                    aria-label="instagram"
-                    rel="nofollow noopener"
-                    href="https://www.instagram.com/PhySoc_IItKGP/"
-                    style="display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; background-color: #121212 !important; border-radius: 8px; transition: all 0.2s;"
-                    onmouseover="this.style.backgroundColor='#ffffff'; this.querySelector('i').style.color='#3E7B9D'"
-                    onmouseout="this.style.backgroundColor='#121212'; this.querySelector('i').style.color='#ffffff'">
+                  <a target="_blank" aria-label="instagram" rel="nofollow noopener" href="https://www.instagram.com/PhySoc_IItKGP/" style="display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; background-color: #121212 !important; border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.backgroundColor='#ffffff'; this.querySelector('i').style.color='#3E7B9D'" onmouseout="this.style.backgroundColor='#121212'; this.querySelector('i').style.color='#ffffff'">
                     <i class="fab fa-instagram" style="color: #ffffff !important; font-size: 1.3rem;"></i>
                   </a>
                 </li>
                 <li>
-                  <a
-                    target="_blank"
-                    aria-label="linkedin"
-                    rel="nofollow noopener"
-                    href="https://www.linkedin.com/company/phy-soc-iit-kharagpur/"
-                    style="display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; background-color: #121212 !important; border-radius: 8px; transition: all 0.2s;"
-                    onmouseover="this.style.backgroundColor='#ffffff'; this.querySelector('i').style.color='#3E7B9D'"
-                    onmouseout="this.style.backgroundColor='#121212'; this.querySelector('i').style.color='#ffffff'">
+                  <a target="_blank" aria-label="linkedin" rel="nofollow noopener" href="https://www.linkedin.com/company/phy-soc-iit-kharagpur/" style="display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; background-color: #121212 !important; border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.backgroundColor='#ffffff'; this.querySelector('i').style.color='#3E7B9D'" onmouseout="this.style.backgroundColor='#121212'; this.querySelector('i').style.color='#ffffff'">
                     <i class="fab fa-linkedin" style="color: #ffffff !important; font-size: 1.3rem;"></i>
                   </a>
                 </li>
                 <li>
-                  <a
-                    target="_blank"
-                    aria-label="youtube"
-                    rel="nofollow noopener"
-                    href="https://www.youtube.com/@PhySoc-IITKGP"
-                    style="display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; background-color: #121212 !important; border-radius: 8px; transition: all 0.2s;"
-                    onmouseover="this.style.backgroundColor='#ffffff'; this.querySelector('i').style.color='#3E7B9D'"
-                    onmouseout="this.style.backgroundColor='#121212'; this.querySelector('i').style.color='#ffffff'">
+                  <a target="_blank" aria-label="youtube" rel="nofollow noopener" href="https://www.youtube.com/@PhySoc-IITKGP" style="display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; background-color: #121212 !important; border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.backgroundColor='#ffffff'; this.querySelector('i').style.color='#3E7B9D'" onmouseout="this.style.backgroundColor='#121212'; this.querySelector('i').style.color='#ffffff'">
                     <i class="fab fa-youtube" style="color: #ffffff !important; font-size: 1.3rem;"></i>
                   </a>
                 </li>
@@ -684,136 +491,8 @@
       </div>
     </footer>
 
-    <!-- Interactive Scripts for Hero Slider and Clicks Carousel -->
-    <script>
-      /* ── Hero Banner Auto-Slider ── */
-      var currentHeroIdx = 0;
-      var heroSlides = document.querySelectorAll('.hero-slide');
-      var heroDots = document.querySelectorAll('.hero-dot');
-      var heroTimer = null;
-
-      function showHeroSlide(idx) {
-        if (!heroSlides.length) return;
-        currentHeroIdx = (idx + heroSlides.length) % heroSlides.length;
-        heroSlides.forEach(function(s, i) {
-          s.classList.toggle('active', i === currentHeroIdx);
-        });
-        heroDots.forEach(function(d, i) {
-          d.classList.toggle('active', i === currentHeroIdx);
-        });
-      }
-
-      function setHeroSlide(idx) {
-        showHeroSlide(idx);
-        resetHeroTimer();
-      }
-
-      function nextHeroSlide() {
-        showHeroSlide(currentHeroIdx + 1);
-      }
-
-      function resetHeroTimer() {
-        if (heroTimer) clearInterval(heroTimer);
-        heroTimer = setInterval(nextHeroSlide, 4500);
-      }
-      resetHeroTimer();
-
-      /* ── Clicks Auto-Rotating Carousel (One-Directional Infinite Loop) ── */
-      var clicksTrack = document.getElementById('clicksTrack');
-      var clicksOriginalCards = Array.from(document.querySelectorAll('.clicks-card'));
-      var clicksIdx = 0;
-      var clicksTimer = null;
-      var isTransitioning = false;
-
-      // Duplicate cards to enable smooth, seamless one-directional infinite loop
-      if (clicksTrack && clicksOriginalCards.length > 0) {
-        clicksOriginalCards.forEach(function(card) {
-          var clone = card.cloneNode(true);
-          clicksTrack.appendChild(clone);
-        });
-      }
-
-      function getVisibleClicksCount() {
-        if (window.innerWidth <= 600) return 1;
-        if (window.innerWidth <= 900) return 2;
-        return 3;
-      }
-
-      function getStepWidth() {
-        var allCards = document.querySelectorAll('.clicks-card');
-        if (!allCards.length) return 0;
-        var cardWidth = allCards[0].offsetWidth;
-        var gap = 20;
-        return cardWidth + gap;
-      }
-
-      function updateClicksPosition(animate) {
-        if (!clicksTrack) return;
-        if (animate === false) {
-          clicksTrack.style.transition = 'none';
-        } else {
-          clicksTrack.style.transition = 'transform 0.5s ease-in-out';
-        }
-        var step = getStepWidth();
-        clicksTrack.style.transform = 'translateX(-' + (clicksIdx * step) + 'px)';
-      }
-
-      function nextClicksSlide() {
-        if (isTransitioning || !clicksTrack) return;
-        isTransitioning = true;
-        clicksIdx++;
-        updateClicksPosition(true);
-
-        setTimeout(function() {
-          // If we reached the clone set, seamlessly jump to original set without animation
-          if (clicksIdx >= clicksOriginalCards.length) {
-            clicksIdx = 0;
-            updateClicksPosition(false);
-          }
-          isTransitioning = false;
-        }, 510);
-      }
-
-      function prevClicksSlide() {
-        if (isTransitioning || !clicksTrack) return;
-        isTransitioning = true;
-        if (clicksIdx <= 0) {
-          clicksIdx = clicksOriginalCards.length;
-          updateClicksPosition(false);
-          // Force reflow
-          void clicksTrack.offsetWidth;
-        }
-        clicksIdx--;
-        updateClicksPosition(true);
-        setTimeout(function() {
-          isTransitioning = false;
-        }, 510);
-      }
-
-      function resetClicksTimer() {
-        if (clicksTimer) clearInterval(clicksTimer);
-        clicksTimer = setInterval(nextClicksSlide, 3500);
-      }
-
-      var clicksContainer = document.querySelector('.clicks-carousel-wrapper');
-      if (clicksContainer) {
-        clicksContainer.addEventListener('mouseenter', function() {
-          if (clicksTimer) clearInterval(clicksTimer);
-        });
-        clicksContainer.addEventListener('mouseleave', function() {
-          resetClicksTimer();
-        });
-      }
-
-      window.addEventListener('resize', function() {
-        updateClicksPosition(false);
-      });
-
-      resetClicksTimer();
-    </script>
-
-    <script src="./js/main.min.c382e2105e67658eff86fe0a044cac3f838636947d327cd08f2b03f6a8b21f2e.js" defer></script>
-    <script crossorigin="anonymous" src="./js/script.min.e47bd8989fcd86cba20150c3b02e9c9806d76d4d7b000a4b636d101f8a300ad6.js"></script>
-    <script defer async crossorigin="anonymous" src="./js/script-lazy.min.c3e692e360f6f81f898b1fa3a19ee902e6b5bdbbbfa512bf221a0fe796fc9f7c.js"></script>
+    <script src="../js/main.min.c382e2105e67658eff86fe0a044cac3f838636947d327cd08f2b03f6a8b21f2e.js" defer></script>
+    <script crossorigin="anonymous" src="../js/script.min.e47bd8989fcd86cba20150c3b02e9c9806d76d4d7b000a4b636d101f8a300ad6.js"></script>
+    <script defer async crossorigin="anonymous" src="../js/script-lazy.min.c3e692e360f6f81f898b1fa3a19ee902e6b5bdbbbfa512bf221a0fe796fc9f7c.js"></script>
   </body>
 </html>
