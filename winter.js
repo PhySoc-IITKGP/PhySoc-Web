@@ -6,7 +6,9 @@
  * logos (following the shape of the letters, as on the Jane Street logo) and
  * the footer cat (following its outline). Moving the mouse pushes falling
  * flakes aside and brushes the snow off whatever it passes over; on a phone a
- * finger does the same.
+ * finger does the same. Sweep the mouse sideways along a pile and the snow
+ * rolls up into a snowball that grows as you push it. Grab a snowball and
+ * throw it, click it to pop it, or push it off an edge: it bursts into a puff.
  *
  * - Turns itself on from 1 December to the end of February, so nobody has to
  *   remember to remove it. Add ?winter=on or ?winter=off to a page address to
@@ -29,7 +31,7 @@
 
   var COL = 4;                                // width of one column of a pile, px
   var MAX_PILE = 20;                          // deepest a pile gets, px
-  var PER_FLAKE = q === "fast" ? 12 : 4.5;    // snow one small flake brings, px: a first layer in seconds, full in a few minutes
+  var PER_FLAKE = q === "fast" ? 14 : 9;      // snow one small flake brings: a clear layer in about a minute, full in about 4
   var PUSH_R = 90;                            // cursor's reach on falling flakes, px
   var SWEEP_R = 46;                           // cursor's reach on piles, px
   var SPREAD = [0.06, 0.2, 0.48, 0.2, 0.06];  // a flake settles over 5 columns
@@ -74,7 +76,11 @@
 
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var W = 0, H = 0, flakes = [], raf = 0, last = 0;
-    var mouse = { x: -9999, y: -9999, t: 0 };
+    var mouse = { x: -9999, y: -9999, t: 0, vx: 0, vy: 0 };
+    var balls = [];          // snowballs: resting/pushed on a pile, held, or flying
+    var bits = [];           // the puff of snow when a ball bursts
+    var held = null, press = null, eatClick = false, cursorSet = false;
+    var MAX_BALL = 26, MAX_BALLS = 12, GRAVITY = 900;
 
     /* ─────────────── Surfaces that catch snow ───────────────
      * Each pile keeps, per column of its element's width:
@@ -139,10 +145,36 @@
       });
     }
 
-    function radiusBase(p, w) {
-      // Rounded top corners: the surface dips at the ends.
-      var cs = getComputedStyle(p.el);
-      var rl = parseFloat(cs.borderTopLeftRadius) || 0, rr = parseFloat(cs.borderTopRightRadius) || 0;
+    function cornerRadii(el, w, h) {
+      // Rounded top corners, in px. "50%" means half the width (a circle on a
+      // square photo). A picture can also take its shape from a rounded frame
+      // around it that hides its corners, as the team photos do, so look up a
+      // couple of levels for one the same size.
+      function px(v, size) {
+        if (!v) return 0;
+        var n = parseFloat(v);
+        if (isNaN(n)) return 0;
+        return /%$/.test(v.trim().split(" ")[0]) ? (n / 100) * size : n;
+      }
+      var node = el;
+      for (var up = 0; up < 3 && node && node.nodeType === 1; up++) {
+        var cs = getComputedStyle(node);
+        var rl = Math.min(px(cs.borderTopLeftRadius, w), w / 2), rr = Math.min(px(cs.borderTopRightRadius, w), w / 2);
+        if (rl || rr) {
+          if (node === el) return [rl, rr];
+          var r = node.getBoundingClientRect();
+          var clips = cs.overflow !== "visible" || cs.overflowX !== "visible";
+          if (clips && Math.abs(r.width - w) < 6 && Math.abs(r.height - h) < 6) return [rl, rr];
+        }
+        node = node.parentElement;
+      }
+      return [0, 0];
+    }
+
+    function radiusBase(p, w, h) {
+      // Rounded top corners: the surface dips at the ends (a whole arc for a circle).
+      var rad = cornerRadii(p.el, w, h);
+      var rl = rad[0], rr = rad[1];
       var cols = Math.max(1, Math.ceil(w / COL)), base = [];
       for (var c = 0; c < cols; c++) {
         var x = c * COL + COL / 2, b = 0;
@@ -192,11 +224,16 @@
       // (Re)build a pile's columns when its element changes size.
       var r = p.el.getBoundingClientRect();
       var w = Math.round(r.width);
-      if (w < 24 || (!p.block && r.height < 16)) { p.w = 0; return; } // blocks may be thin lines
+      if (w < 24 || (!p.block && r.height < 16)) { // blocks may be thin lines
+        p.w = 0;
+        if (p.cv) p.cv.style.display = "none";
+        return;
+      }
       if (w === p.w && !p.dirty) return;
       p.w = w;
       p.dirty = false;
-      var base = radiusBase(p, w);
+      p.pinned = isPinned(p.el);
+      var base = radiusBase(p, w, r.height);
       if (p.img) {
         var outl = pictureOutline(p.img, r.width, r.height);
         if (outl) for (var c = 0; c < base.length; c++) base[c] = outl[c] === null ? null : Math.max(base[c], outl[c]);
@@ -286,27 +323,52 @@
       }
     }
 
-    function settle(p) {
-      // Steep steps slump, so piles look soft; at an open edge snow can't pile up
-      // much before it slides off.
-      var h = p.h, b = p.base;
-      for (var i = 0; i < h.length - 1; i++) {
-        if (b[i] === null || b[i + 1] === null) continue;
-        var d = (h[i] - b[i]) - (h[i + 1] - b[i + 1]);
-        // Where the surface itself steps down sharply (the side of a letter or of the
-        // cat's back), snow stays put until it is deeper than the step.
-        var step = Math.abs(b[i] - b[i + 1]);
-        if (step >= 3 && Math.max(h[i], h[i + 1]) < step) continue;
-        if (d > 1.2 || d < -1.2) {
-          var m = d * 0.3;
-          if (m > 0) m = Math.min(m, h[i]); else m = Math.max(m, -h[i + 1]);
-          h[i] -= m; h[i + 1] += m;
+    var REPOSE = 0.75;              // tan of snow's angle of repose (about 37°)
+    var STEP = COL * REPOSE;        // the most the snow's top may rise from one column to the next
+
+    function settle(p, rect) {
+      // Snow behaves like a granular pile. Where its top would be steeper than the
+      // angle of repose it slides downhill, so on a curved surface (a round photo,
+      // the cat's back, the top of a letter) it gathers as a cap on the flatter top
+      // and runs off the steep sides. At an open edge it builds a rounded shoulder
+      // and anything beyond that tips over the edge and falls as little flakes.
+      var h = p.h, b = p.base, n = h.length;
+      for (var pass = 0; pass < 2; pass++) {
+        var fwd = pass === 0;
+        for (var k = 0; k < n - 1; k++) {
+          var i = fwd ? k : n - 2 - k, j = i + 1;
+          if (b[i] === null || b[j] === null) continue;
+          var d = (h[i] - b[i]) - (h[j] - b[j]); // how much higher the top is at i than at j
+          if (d > STEP && h[i] > 0) {
+            var m = Math.min(h[i], (d - STEP) * 0.5);
+            h[i] -= m; h[j] += m;
+          } else if (d < -STEP && h[j] > 0) {
+            var m2 = Math.min(h[j], (-d - STEP) * 0.5);
+            h[j] -= m2; h[i] += m2;
+          } else if (h[i] > 0 && h[j] > 0) {
+            // Below the angle of repose fresh snow still settles a little, which
+            // rounds off the peaks where flakes landed.
+            var m3 = d * 0.06;
+            if (m3 > 0) m3 = Math.min(m3, h[i]); else m3 = Math.max(m3, -h[j]);
+            h[i] -= m3; h[j] += m3;
+          }
         }
       }
-      for (var j = 0; j < h.length; j++) {
-        if (b[j] === null) continue;
-        var edgeL = j === 0 || b[j - 1] === null, edgeR = j === h.length - 1 || b[j + 1] === null;
-        if ((edgeL || edgeR) && h[j] > 6) h[j] -= (h[j] - 6) * 0.1;
+      for (var c = 0; c < n; c++) {
+        if (b[c] === null || h[c] <= STEP) continue;
+        var openL = c === 0 || b[c - 1] === null, openR = c === n - 1 || b[c + 1] === null;
+        if (!openL && !openR) continue;
+        var off = (h[c] - STEP) * 0.35;
+        h[c] -= off;
+        p.spill = (p.spill || 0) + off;
+        if (p.spill > 1.6 && rect && bits.length < 300) {
+          // A little clump tips over the edge and drops.
+          p.spill -= 1.6;
+          var side = openL && (!openR || Math.random() < 0.5) ? -1 : 1;
+          bits.push({ x: rect.left + c * COL + COL / 2 + side * 2, y: rect.top + b[c] - 1,
+            vx: side * (8 + Math.random() * 16), vy: 10 + Math.random() * 20,
+            s: 1 + Math.random() * 1.2, life: 1.1 + Math.random() * 0.6, t: 0 });
+        }
       }
     }
 
@@ -329,53 +391,311 @@
       }
     }
 
-    function drawPile(p, rect) {
+    /* Each pile is drawn on its own small canvas placed in the page, right over
+     * its surface, so the browser scrolls it together with the photo with no
+     * delay. Parts of the page that stay put while scrolling (a fixed or sticky
+     * header) are drawn on the window-wide canvas instead. */
+    var ABOVE = MAX_PILE + MAX_BALL * 2 + 10, PADX = MAX_BALL + 6;
+
+    function isPinned(el) {
+      for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
+        var pos = getComputedStyle(n).position;
+        if (pos === "fixed" || pos === "sticky") return true;
+      }
+      return false;
+    }
+
+    function layerZ(el) {
+      // Sit just above the surface's own layer: above the photo, but under a
+      // sticky header that the photo scrolls beneath.
+      var z = 0;
+      for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
+        var cs = getComputedStyle(n), v = parseInt(cs.zIndex, 10);
+        if (!isNaN(v) && cs.position !== "static" && v > z) z = v;
+      }
+      return z + 1;
+    }
+
+    function layerFor(p, rect) {
+      // Size and place the pile's canvas in page coordinates (kept inside the
+      // page's width so it never adds a sideways scrollbar).
+      var docW = document.documentElement.clientWidth;
+      var pageL = rect.left + window.scrollX, pageT = rect.top + window.scrollY;
+      var maxB = 0;
+      for (var i = 0; i < p.base.length; i++) if (p.base[i] !== null && p.base[i] > maxB) maxB = p.base[i];
+      var L = Math.max(0, Math.floor(pageL - PADX)), R = Math.min(docW + window.scrollX, Math.ceil(pageL + rect.width + PADX));
+      var T = Math.floor(pageT - ABOVE), Hh = Math.ceil(ABOVE + maxB + 8), Ww = Math.max(1, R - L);
+      if (!p.cv) {
+        p.cv = document.createElement("canvas");
+        p.cv.className = "winter-pile";
+        p.cv.setAttribute("aria-hidden", "true");
+        p.cv.style.cssText = "position:absolute;pointer-events:none;left:0;top:0;z-index:" + layerZ(p.el);
+        document.body.appendChild(p.cv);
+        p.cvx = p.cv.getContext("2d");
+      }
+      if (p.cvW !== Ww || p.cvH !== Hh) {
+        p.cvW = Ww; p.cvH = Hh;
+        p.cv.width = Ww * dpr; p.cv.height = Hh * dpr;
+        p.cv.style.width = Ww + "px"; p.cv.style.height = Hh + "px";
+        p.cvx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      if (p.cvL !== L || p.cvT !== T) {
+        p.cvL = L; p.cvT = T;
+        p.cv.style.transform = "translate(" + L + "px," + T + "px)";
+      }
+      p.cv.style.display = "";
+      return { g: p.cvx, left: pageL - L, top: ABOVE, dx: pageL - L - rect.left, dy: ABOVE - rect.top };
+    }
+
+    function drawPile(p, rect, clipRect) {
       var h = p.h, b = p.base, n = h.length, any = false;
       for (var i = 0; i < n; i++) if (h[i] > 0.3) { any = true; break; }
-      if (!any) return;
-      var top = rect.top, left = rect.left;
-      ctx.save();
-      if (p.clip) {
-        var cr = p.clip.getBoundingClientRect();
-        ctx.beginPath();
-        ctx.rect(cr.left, cr.top - MAX_PILE - 6, cr.width, cr.height + MAX_PILE + 6);
-        ctx.clip();
+      var hasBall = false;
+      for (var bi = 0; bi < balls.length; bi++) if (balls[bi].pile === p && (balls[bi].state === "rest" || balls[bi].state === "pushed")) { hasBall = true; break; }
+
+      var g, left, top, dx = 0, dy = 0;
+      if (p.pinned) {
+        if (!any && !hasBall) return;
+        g = ctx; left = rect.left; top = rect.top;
+      } else {
+        if (!any && !hasBall && !p.drawn) return;
+        var lay = layerFor(p, rect);
+        g = lay.g; left = lay.left; top = lay.top; dx = lay.dx; dy = lay.dy;
+        g.clearRect(0, 0, p.cvW, p.cvH);
+        p.drawn = any || hasBall;
+        if (!p.drawn) return;
       }
-      ctx.beginPath();
-      // Each run of columns with something under it: the snow's top on the way
-      // out, smoothed, then back along the surface (flat, rounded or an outline).
-      var c = 0;
-      while (c < n) {
-        while (c < n && (b[c] === null || h[c] <= 0.05)) c++;
-        if (c >= n) break;
-        var s0 = c;
-        while (c < n && b[c] !== null && h[c] > 0.05) c++;
-        var s1 = c - 1;
-        ctx.moveTo(left + s0 * COL, top + b[s0]);
-        var px0 = left + s0 * COL + COL / 2, py0 = top + b[s0] - h[s0];
-        ctx.lineTo(px0, py0);
-        for (var k = s0 + 1; k <= s1; k++) {
-          var px = left + k * COL + COL / 2, py = top + b[k] - h[k];
-          ctx.quadraticCurveTo(px0, py0, (px0 + px) / 2, (py0 + py) / 2);
-          px0 = px; py0 = py;
+      g.save();
+      if (p.clip && clipRect) {
+        g.beginPath();
+        g.rect(clipRect.left + dx, clipRect.top + dy - MAX_PILE - 6, clipRect.width, clipRect.height + MAX_PILE + 6);
+        g.clip();
+      }
+      if (any) {
+        g.beginPath();
+        // Each run of columns with something under it: the snow's top on the way
+        // out, smoothed, then back along the surface (flat, rounded or an outline).
+        var c = 0;
+        while (c < n) {
+          while (c < n && (b[c] === null || h[c] <= 0.05)) c++;
+          if (c >= n) break;
+          var s0 = c;
+          while (c < n && b[c] !== null && h[c] > 0.05) c++;
+          var s1 = c - 1;
+          g.moveTo(left + s0 * COL, top + b[s0]);
+          var px0 = left + s0 * COL + COL / 2, py0 = top + b[s0] - h[s0];
+          g.lineTo(px0, py0);
+          for (var k = s0 + 1; k <= s1; k++) {
+            var px = left + k * COL + COL / 2, py = top + b[k] - h[k];
+            g.quadraticCurveTo(px0, py0, (px0 + px) / 2, (py0 + py) / 2);
+            px0 = px; py0 = py;
+          }
+          g.lineTo(px0, py0);
+          g.lineTo(left + (s1 + 1) * COL, top + b[s1]);
+          for (var k2 = s1; k2 >= s0; k2--) g.lineTo(left + k2 * COL + COL / 2, top + b[k2]);
+          g.closePath();
         }
-        ctx.lineTo(px0, py0);
-        ctx.lineTo(left + (s1 + 1) * COL, top + b[s1]);
-        for (var k2 = s1; k2 >= s0; k2--) ctx.lineTo(left + k2 * COL + COL / 2, top + b[k2]);
-        ctx.closePath();
+        g.fillStyle = "#ffffff";
+        g.shadowColor = "rgba(62,123,157,0.55)";
+        g.shadowBlur = 5;
+        g.shadowOffsetY = 1;
+        g.fill();
+        // A thin cool edge, so the snow still reads on the page's white areas.
+        g.shadowBlur = 0;
+        g.shadowOffsetY = 0;
+        g.strokeStyle = "rgba(120,160,190,0.55)";
+        g.lineWidth = 1;
+        g.stroke();
       }
-      ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = "rgba(62,123,157,0.55)";
-      ctx.shadowBlur = 5;
-      ctx.shadowOffsetY = 1;
-      ctx.fill();
-      // A thin cool edge, so the snow still reads on the page's white areas.
+      // Snowballs resting on this pile ride along with it.
+      for (var j = 0; j < balls.length; j++) {
+        var bl = balls[j];
+        if (bl.pile !== p || (bl.state !== "rest" && bl.state !== "pushed")) continue;
+        var cc = colAt(p, bl.x);
+        if (cc < 0) continue;
+        drawBall(g, left + bl.x, top + b[cc] - h[cc] - bl.r + 1, bl.r);
+      }
+      g.restore();
+    }
+
+    /* ─────────────── Snowballs ─────────────── */
+    function colAt(p, xRel) {
+      var c = Math.floor(xRel / COL);
+      return c >= 0 && c < p.h.length && p.base[c] !== null && p.base[c] !== undefined ? c : -1;
+    }
+
+    function gather(p, x0, x1, ball) {
+      // A rolling ball picks up most of the snow it passes over.
+      var from = Math.max(0, Math.floor((Math.min(x0, x1) - ball.r * 0.7) / COL));
+      var to = Math.min(p.h.length - 1, Math.floor((Math.max(x0, x1) + ball.r * 0.7) / COL));
+      for (var c = from; c <= to; c++) {
+        if (p.base[c] === null) continue;
+        var take = p.h[c] * 0.65;
+        p.h[c] -= take;
+        ball.area += take * COL;
+      }
+      ball.r = Math.min(MAX_BALL, Math.max(2.5, Math.sqrt(ball.area / Math.PI)));
+    }
+
+    function burst(x, y, r) {
+      var n = Math.round(8 + r * 1.3);
+      for (var i = 0; i < n; i++) {
+        var a = -Math.PI * Math.random(), sp = 60 + Math.random() * 180;
+        bits.push({ x: x + (Math.random() - 0.5) * r, y: y + (Math.random() - 0.5) * r,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: 1 + Math.random() * 1.8, life: 0.6 + Math.random() * 0.5, t: 0 });
+      }
+    }
+
+    function deposit(p, rect, x, area) {
+      // A thrown ball that lands spreads part of its snow where it hits.
+      var c = colAt(p, x - rect.left);
+      if (c < 0) return;
+      var per = (area * 0.5) / COL / 7;
+      for (var o = -3; o <= 3; o++) addSnow(p, c + o, per);
+    }
+
+    function ballScreen(b) {
+      if (b.state === "held" || b.state === "flying") return { x: b.sx, y: b.sy };
+      var r = b.pile._r;
+      if (!r) return null;
+      var c = colAt(b.pile, b.x);
+      if (c < 0) return null;
+      return { x: r.left + b.x, y: r.top + b.pile.base[c] - b.pile.h[c] - b.r + 1 };
+    }
+
+    function ballAt(x, y) {
+      for (var i = balls.length - 1; i >= 0; i--) {
+        var at = ballScreen(balls[i]);
+        if (at && (at.x - x) * (at.x - x) + (at.y - y) * (at.y - y) < (balls[i].r + 5) * (balls[i].r + 5)) return balls[i];
+      }
+      return null;
+    }
+
+    function release(b, fly) {
+      var at = ballScreen(b);
+      if (!at) { balls.splice(balls.indexOf(b), 1); return; }
+      b.sx = at.x; b.sy = at.y; b.state = "flying";
+      b.vx = fly ? fly.vx : 0; b.vy = fly ? fly.vy : 0;
+    }
+
+    function rollAndPush(p, rect, dt) {
+      // Sideways sweeps along the top of a pile roll the snow into a ball.
+      if (Date.now() - mouse.t > 120 || Math.abs(mouse.vx) < 40 || held) return;
+      var dir = mouse.vx > 0 ? 1 : -1, xRel = mouse.x - rect.left;
+      var c = colAt(p, xRel);
+      if (c < 0) return;
+      var surf = rect.top + p.base[c] - p.h[c];
+      // Is the cursor up against a ball on this pile?
+      for (var i = 0; i < balls.length; i++) {
+        var b = balls[i];
+        if (b.pile !== p || (b.state !== "rest" && b.state !== "pushed")) continue;
+        var at = ballScreen(b);
+        if (!at) continue;
+        var dx = at.x - mouse.x, dy = at.y - mouse.y;
+        if (dx * dir > -b.r * 0.5 && Math.abs(dx) < b.r + 16 && Math.abs(dy) < b.r + 16) {
+          var nx = xRel + dir * (b.r + 3);
+          gather(p, b.x, nx, b);
+          b.x = nx; b.state = "pushed"; b.lastPush = Date.now();
+          if (colAt(p, b.x) < 0) release(b, { vx: dir * Math.min(260, Math.abs(mouse.vx) * 0.5), vy: -40 });
+          return;
+        }
+      }
+      // Otherwise start a new ball where the cursor skims the snow.
+      if (mouse.y > surf - 22 && mouse.y < surf + 10 && p.h[c] > 1) {
+        if (balls.length >= MAX_BALLS) {
+          var old = balls.shift(), oa = ballScreen(old);
+          if (oa) burst(oa.x, oa.y, old.r);
+        }
+        var nb = { pile: p, x: xRel + dir * 4, r: 2.5, area: Math.PI * 6, state: "pushed", lastPush: Date.now() };
+        gather(p, xRel, nb.x, nb);
+        balls.push(nb);
+      }
+    }
+
+    function stepBalls(dt) {
+      for (var i = balls.length - 1; i >= 0; i--) {
+        var b = balls[i];
+        if (b.pile && piles.indexOf(b.pile) < 0) { balls.splice(i, 1); continue; } // its page part is gone
+        if (b.state === "pushed" && Date.now() - b.lastPush > 150) b.state = "rest";
+        if (b.state === "held") {
+          b.sx = mouse.x; b.sy = mouse.y;
+        } else if (b.state === "flying") {
+          var oy = b.sy;
+          b.vy += GRAVITY * dt;
+          b.sx += b.vx * dt;
+          b.sy += b.vy * dt;
+          b.vx *= 0.995;
+          // Hitting the side or the bottom of the window: puff.
+          if (b.sx < b.r || b.sx > W - b.r || b.sy > H - b.r) {
+            burst(Math.max(b.r, Math.min(W - b.r, b.sx)), Math.min(H - b.r, b.sy), b.r);
+            balls.splice(i, 1);
+            continue;
+          }
+          if (b.vy > 0) {
+            for (var j = 0; j < piles.length; j++) {
+              var p = piles[j], r = p._r;
+              if (!r || b.sx < r.left || b.sx >= r.right) continue;
+              var c = colAt(p, b.sx - r.left);
+              if (c < 0) continue;
+              var surf = r.top + p.base[c] - p.h[c];
+              if (oy + b.r <= surf && b.sy + b.r >= surf) {
+                burst(b.sx, surf - b.r * 0.5, b.r);
+                deposit(p, r, b.sx, b.area);
+                balls.splice(i, 1);
+                break;
+              }
+            }
+          }
+        }
+      }
+      for (var k = bits.length - 1; k >= 0; k--) {
+        var q = bits[k];
+        q.t += dt;
+        if (q.t > q.life) { bits.splice(k, 1); continue; }
+        q.vy += 500 * dt;
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+      }
+      // The hand cursor over a ball shows it can be grabbed.
+      var want = held ? "grabbing" : ballAt(mouse.x, mouse.y) ? "grab" : "";
+      if (want || cursorSet) {
+        document.documentElement.style.cursor = want;
+        cursorSet = !!want;
+      }
+    }
+
+    function drawBall(g, x, y, r) {
+      var gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.15, x, y, r);
+      gr.addColorStop(0, "#ffffff");
+      gr.addColorStop(1, "#dbe7f0");
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fillStyle = gr;
+      g.shadowColor = "rgba(62,123,157,0.5)";
+      g.shadowBlur = 6;
+      g.fill();
+      g.shadowBlur = 0;
+    }
+
+    function drawBalls() {
+      // Balls in the hand or in the air (resting ones are drawn with their pile).
+      for (var i = 0; i < balls.length; i++) {
+        var b = balls[i];
+        if (b.state !== "held" && b.state !== "flying") continue;
+        drawBall(ctx, b.sx, b.sy, b.r);
+      }
+      for (var k = 0; k < bits.length; k++) {
+        var q = bits[k];
+        ctx.globalAlpha = Math.max(0, 1 - q.t / q.life);
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, q.s, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(62,123,157,0.8)";
+        ctx.shadowBlur = 3;
+        ctx.fill();
+      }
       ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
-      ctx.strokeStyle = "rgba(120,160,190,0.55)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.restore();
+      ctx.globalAlpha = 1;
     }
 
     /* ─────────────── Each frame ─────────────── */
@@ -394,6 +714,7 @@
           if (rects[s].right <= cr.left || rects[s].left >= cr.right) rects[s] = null;
         }
         if (rects[s] && (rects[s].bottom < -MAX_PILE || rects[s].top > H + MAX_PILE)) rects[s] = null;
+        p0._r = rects[s];
       }
 
       for (var i = 0; i < flakes.length; i++) {
@@ -445,10 +766,13 @@
 
       for (var k = 0; k < piles.length; k++) {
         if (!rects[k]) continue;
-        sweep(piles[k], rects[k], dt);
-        settle(piles[k]);
-        drawPile(piles[k], rects[k]);
+        rollAndPush(piles[k], rects[k], dt);
+        if (Math.abs(mouse.vx) < 40) sweep(piles[k], rects[k], dt); // slow or up-down moves just brush
+        settle(piles[k], rects[k]);
+        drawPile(piles[k], rects[k], piles[k].clip ? clipCache : null);
       }
+      stepBalls(dt);
+      drawBalls();
       raf = requestAnimationFrame(frame);
     }
 
@@ -461,6 +785,8 @@
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       ctx.clearRect(0, 0, W, H);
+      piles.forEach(function (p) { if (p.cv) { p.cv.style.display = "none"; p.drawn = false; } });
+      if (cursorSet) { document.documentElement.style.cursor = ""; cursorSet = false; }
     }
     function sync() {
       btn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -469,9 +795,47 @@
       else stop();
     }
 
-    function point(e) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = Date.now(); }
+    function point(e) {
+      var now = Date.now(), dt = Math.max(8, now - mouse.t) / 1000;
+      if (now - mouse.t < 200) {
+        mouse.vx = mouse.vx * 0.5 + ((e.clientX - mouse.x) / dt) * 0.5;
+        mouse.vy = mouse.vy * 0.5 + ((e.clientY - mouse.y) / dt) * 0.5;
+      } else { mouse.vx = 0; mouse.vy = 0; }
+      mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = now;
+    }
+    function down(e) {
+      point(e);
+      if (!raf || e.pointerType === "touch") return;
+      var b = ballAt(e.clientX, e.clientY);
+      if (!b) return;
+      e.preventDefault(); // a snowball sits on top: don't select text or follow a link under it
+      var at = ballScreen(b);
+      b.sx = at.x; b.sy = at.y; b.state = "held";
+      held = b;
+      press = { x: e.clientX, y: e.clientY, t: Date.now() };
+      eatClick = true;
+    }
+    function up(e) {
+      if (!held) return;
+      var b = held;
+      held = null;
+      setTimeout(function () { eatClick = false; }, 400); // never swallow a later, unrelated click
+      var moved = Math.abs(e.clientX - press.x) + Math.abs(e.clientY - press.y);
+      if (moved < 5 && Date.now() - press.t < 300) {
+        burst(b.sx, b.sy, b.r); // a click pops it
+        balls.splice(balls.indexOf(b), 1);
+      } else {
+        b.state = "flying";
+        b.vx = Math.max(-900, Math.min(900, mouse.vx * 0.7));
+        b.vy = Math.max(-900, Math.min(900, mouse.vy * 0.7));
+      }
+    }
     window.addEventListener("pointermove", point, { passive: true });
-    window.addEventListener("pointerdown", point, { passive: true });
+    window.addEventListener("pointerdown", down, { capture: true });
+    window.addEventListener("pointerup", up, { capture: true });
+    window.addEventListener("click", function (e) {
+      if (eatClick) { eatClick = false; e.preventDefault(); e.stopPropagation(); }
+    }, { capture: true });
     document.addEventListener("pointerleave", function () { mouse.x = mouse.y = -9999; });
 
     btn.addEventListener("click", function () {
