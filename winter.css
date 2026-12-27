@@ -1,0 +1,86 @@
+/*
+ * PhySoc winter theme. A light layer on top of the normal site: nothing here
+ * changes the layout. It only applies while <html> has the class "winter",
+ * which js/winter.js adds between 1 December and the end of February.
+ */
+
+/* Falling snow: one canvas over the page that never catches clicks. */
+.winter-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* Header: a soft frost line instead of a plain edge. */
+html.winter .header {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 18px -8px rgba(62, 123, 157, 0.35);
+}
+
+/* A snowdrift resting on the bottom of the hero banner and on top of the footer. */
+.winter-drift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 34px;
+  pointer-events: none;
+  z-index: 3;
+  background-repeat: repeat-x;
+  background-size: 420px 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 34' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' d='M0 34V22c18-9 36-12 58-7s38 9 60 3 40-15 66-12 40 14 64 13 36-12 60-13 36 8 56 10 30-2 56-6v24z'/%3E%3Cpath fill='%23e8f3fa' d='M0 34v-6c26-5 50-4 76 0s48 5 74 1 52-6 78-2 50 6 76 3 48-5 70-3 32 3 46 2v5z'/%3E%3C/svg%3E");
+}
+.winter-drift--bottom { bottom: -1px; }
+/* On the footer the drift hangs from its top edge, like snow on a roof line. */
+.winter-drift--top { top: 0; height: 24px; background-size: 360px 24px; transform: scaleY(-1); z-index: 1; }
+
+/* Lift the banner's dots clear of the drift. */
+html.winter .hero-dots { bottom: 38px; }
+
+/* A little snow cap on the footer cat. */
+.winter-cat { position: relative; display: inline-block; }
+.winter-cat-cap { position: absolute; pointer-events: none; }
+html:not(.winter) .winter-drift { display: none; }
+
+/* "PhySoc @ IITKGP" on the banner gets a cold glow. */
+html.winter .hero-overlay-text {
+  text-shadow: 0 0 18px rgba(176, 211, 228, 0.75), 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+/* Buttons and cards pick up a faint icy edge on hover. */
+html.winter .btn:hover,
+html.winter .card:hover {
+  box-shadow: 0 0 0 3px rgba(176, 211, 228, 0.55);
+}
+
+/* Small switch so anyone can turn the snow off; the choice is remembered. */
+.winter-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 41;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #121212;
+  background: #fff;
+  color: #121212;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+html.winter .winter-toggle { display: flex; }
+.winter-toggle:hover { background: #121212; color: #fff; }
+.winter-toggle[aria-pressed="false"] svg { opacity: 0.35; }
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-snow { display: none; }
+}
+
+@media (max-width: 640px) {
+  .winter-drift--bottom { height: 20px; background-size: 260px 20px; }
+  html.winter .hero-dots { bottom: 26px; left: auto; right: 16px; transform: none; }
+}
