@@ -282,6 +282,8 @@
         phase: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.6,
         a: big ? 0.85 : 0.55 + Math.random() * 0.4,
+        sq: 0.7 + Math.random() * 0.3,           // flakes are never quite round
+        tilt: Math.random() * Math.PI,
       };
     }
 
@@ -471,6 +473,11 @@
         g.rect(clipRect.left + dx, clipRect.top + dy - MAX_PILE - 6, clipRect.width, clipRect.height + MAX_PILE + 6);
         g.clip();
       }
+      if (!p.rough || p.rough.length !== n) {
+        p.rough = new Array(n);
+        for (var ri = 0; ri < n; ri++) p.rough[ri] = (Math.random() - 0.5) * 1.6;
+      }
+      var rough = p.rough;
       if (any) {
         g.beginPath();
         // Each run of columns with something under it: the snow's top on the way
@@ -483,10 +490,10 @@
           while (c < n && b[c] !== null && h[c] > 0.05) c++;
           var s1 = c - 1;
           g.moveTo(left + s0 * COL, top + b[s0]);
-          var px0 = left + s0 * COL + COL / 2, py0 = top + b[s0] - h[s0];
+          var px0 = left + s0 * COL + COL / 2, py0 = top + b[s0] - h[s0] - rough[s0] * Math.min(1, h[s0] / 4);
           g.lineTo(px0, py0);
           for (var k = s0 + 1; k <= s1; k++) {
-            var px = left + k * COL + COL / 2, py = top + b[k] - h[k];
+            var px = left + k * COL + COL / 2, py = top + b[k] - h[k] - rough[k] * Math.min(1, h[k] / 4);
             g.quadraticCurveTo(px0, py0, (px0 + px) / 2, (py0 + py) / 2);
             px0 = px; py0 = py;
           }
@@ -513,7 +520,7 @@
         if (bl.pile !== p || (bl.state !== "rest" && bl.state !== "pushed")) continue;
         var cc = colAt(p, bl.x);
         if (cc < 0) continue;
-        drawBall(g, left + bl.x, top + b[cc] - h[cc] - bl.r + 1, bl.r);
+        drawBall(g, left + bl.x, top + b[cc] - h[cc] - bl.r + 1, bl.r, bl);
       }
       g.restore();
     }
@@ -571,8 +578,8 @@
       return null;
     }
 
-    function release(b, fly) {
-      var at = ballScreen(b);
+    function release(b, fly, from) {
+      var at = from || ballScreen(b);
       if (!at) { balls.splice(balls.indexOf(b), 1); return; }
       b.sx = at.x; b.sy = at.y; b.state = "flying";
       b.vx = fly ? fly.vx : 0; b.vy = fly ? fly.vy : 0;
@@ -594,9 +601,15 @@
         var dx = at.x - mouse.x, dy = at.y - mouse.y;
         if (dx * dir > -b.r * 0.5 && Math.abs(dx) < b.r + 16 && Math.abs(dy) < b.r + 16) {
           var nx = xRel + dir * (b.r + 3);
+          var speed = Math.min(420, Math.abs(mouse.vx) * 0.6);
+          if (colAt(p, nx) < 0) {
+            // Pushed past the end of the surface: it tips over the edge and drops.
+            release(b, { vx: dir * Math.min(260, speed * 0.6), vy: 0 }, { x: rect.left + nx, y: at.y });
+            return;
+          }
           gather(p, b.x, nx, b);
-          b.x = nx; b.state = "pushed"; b.lastPush = Date.now();
-          if (colAt(p, b.x) < 0) release(b, { vx: dir * Math.min(260, Math.abs(mouse.vx) * 0.5), vy: -40 });
+          b.rot = (b.rot || 0) + (nx - b.x) / b.r;
+          b.x = nx; b.state = "pushed"; b.lastPush = Date.now(); b.v = dir * speed;
           return;
         }
       }
@@ -606,7 +619,7 @@
           var old = balls.shift(), oa = ballScreen(old);
           if (oa) burst(oa.x, oa.y, old.r);
         }
-        var nb = { pile: p, x: xRel + dir * 4, r: 2.5, area: Math.PI * 6, state: "pushed", lastPush: Date.now() };
+        var nb = { pile: p, x: xRel + dir * 4, r: 2.5, area: Math.PI * 6, state: "pushed", lastPush: Date.now(), v: 0 };
         gather(p, xRel, nb.x, nb);
         balls.push(nb);
       }
@@ -616,7 +629,33 @@
       for (var i = balls.length - 1; i >= 0; i--) {
         var b = balls[i];
         if (b.pile && piles.indexOf(b.pile) < 0) { balls.splice(i, 1); continue; } // its page part is gone
-        if (b.state === "pushed" && Date.now() - b.lastPush > 150) b.state = "rest";
+        if (b.state === "pushed" && Date.now() - b.lastPush > 150) { b.state = "rest"; b.v = (b.v || 0) * 0.5; }
+        if (b.state === "rest") {
+          var pr = b.pile._r, pc = colAt(b.pile, b.x);
+          if (!pr || pc < 0) continue;
+          var ph = b.pile.h, pb = b.pile.base;
+          // Slope of the snow's top under the ball (screen y grows downward).
+          var cl = colAt(b.pile, b.x - COL * 2), cr2 = colAt(b.pile, b.x + COL * 2);
+          var yl = cl < 0 ? null : pb[cl] - ph[cl], yr = cr2 < 0 ? null : pb[cr2] - ph[cr2];
+          var slope = yl === null || yr === null ? 0 : (yr - yl) / (COL * 4);
+          var v = b.v || 0;
+          v += GRAVITY * 0.6 * slope * dt;        // rolls downhill
+          v *= Math.exp(-3.2 * dt);               // snow is sticky: it slows quickly
+          if (Math.abs(v) < 4 && Math.abs(slope) < 0.18) v = 0;
+          if (v !== 0) {
+            var nx2 = b.x + v * dt, ncol = colAt(b.pile, nx2);
+            if (ncol < 0) {
+              // Rolled off the end: drop from where it was.
+              var at2 = ballScreen(b);
+              release(b, { vx: v * 0.8, vy: 0 }, at2 ? { x: pr.left + nx2, y: at2.y } : null);
+              continue;
+            }
+            if (Math.abs(nx2 - b.x) > 0.01) gather(b.pile, b.x, nx2, b);
+            b.rot = (b.rot || 0) + (nx2 - b.x) / b.r;
+            b.x = nx2;
+          }
+          b.v = v;
+        }
         if (b.state === "held") {
           b.sx = mouse.x; b.sy = mouse.y;
         } else if (b.state === "flying") {
@@ -625,6 +664,7 @@
           b.sx += b.vx * dt;
           b.sy += b.vy * dt;
           b.vx *= 0.995;
+          b.rot = (b.rot || 0) + (b.vx / Math.max(3, b.r)) * dt;
           // Hitting the side or the bottom of the window: puff.
           if (b.sx < b.r || b.sx > W - b.r || b.sy > H - b.r) {
             burst(Math.max(b.r, Math.min(W - b.r, b.sx)), Math.min(H - b.r, b.sy), b.r);
@@ -639,9 +679,15 @@
               if (c < 0) continue;
               var surf = r.top + p.base[c] - p.h[c];
               if (oy + b.r <= surf && b.sy + b.r >= surf) {
-                burst(b.sx, surf - b.r * 0.5, b.r);
-                deposit(p, r, b.sx, b.area);
-                balls.splice(i, 1);
+                if (b.vy < 520 && Math.abs(b.vx) < 320) {
+                  // A soft landing (rolled off a ledge, or a gentle toss): it stays a ball and keeps rolling.
+                  b.pile = p; b.x = b.sx - r.left; b.state = "rest"; b.v = b.vx * 0.6;
+                  addSnow(p, c, 0.6);
+                } else {
+                  burst(b.sx, surf - b.r * 0.5, b.r);
+                  deposit(p, r, b.sx, b.area);
+                  balls.splice(i, 1);
+                }
                 break;
               }
             }
@@ -664,12 +710,35 @@
       }
     }
 
-    function drawBall(g, x, y, r) {
+    var LUMPS = 11;
+    function lumps(b) {
+      // Packed snow is never a perfect sphere: each ball gets its own bumpy outline.
+      if (!b.lump) {
+        b.lump = new Array(LUMPS);
+        for (var i = 0; i < LUMPS; i++) b.lump[i] = 0.86 + Math.random() * 0.2;
+        b.rot = Math.random() * Math.PI * 2;
+      }
+      return b.lump;
+    }
+    function drawBall(g, x, y, r, b) {
+      var L = lumps(b), rot = b.rot || 0;
       var gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.15, x, y, r);
       gr.addColorStop(0, "#ffffff");
       gr.addColorStop(1, "#dbe7f0");
       g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
+      // A smooth closed curve through the bumpy points (midpoint quadratic curves).
+      var pts = [];
+      for (var i = 0; i < LUMPS; i++) {
+        var a = rot + (i / LUMPS) * Math.PI * 2;
+        pts.push([x + Math.cos(a) * r * L[i], y + Math.sin(a) * r * L[i]]);
+      }
+      var m0 = [(pts[LUMPS - 1][0] + pts[0][0]) / 2, (pts[LUMPS - 1][1] + pts[0][1]) / 2];
+      g.moveTo(m0[0], m0[1]);
+      for (var j = 0; j < LUMPS; j++) {
+        var c = pts[j], nx = pts[(j + 1) % LUMPS];
+        g.quadraticCurveTo(c[0], c[1], (c[0] + nx[0]) / 2, (c[1] + nx[1]) / 2);
+      }
+      g.closePath();
       g.fillStyle = gr;
       g.shadowColor = "rgba(62,123,157,0.5)";
       g.shadowBlur = 6;
@@ -682,13 +751,14 @@
       for (var i = 0; i < balls.length; i++) {
         var b = balls[i];
         if (b.state !== "held" && b.state !== "flying") continue;
-        drawBall(ctx, b.sx, b.sy, b.r);
+        drawBall(ctx, b.sx, b.sy, b.r, b);
       }
       for (var k = 0; k < bits.length; k++) {
         var q = bits[k];
         ctx.globalAlpha = Math.max(0, 1 - q.t / q.life);
         ctx.beginPath();
-        ctx.arc(q.x, q.y, q.s, 0, Math.PI * 2);
+        if (q.sq === undefined) { q.sq = 0.55 + Math.random() * 0.45; q.tilt = Math.random() * Math.PI; }
+        ctx.ellipse(q.x, q.y, q.s * 1.15, q.s * q.sq, q.tilt + q.t * 3, 0, Math.PI * 2);
         ctx.fillStyle = "#ffffff";
         ctx.shadowColor = "rgba(62,123,157,0.8)";
         ctx.shadowBlur = 3;
@@ -755,7 +825,7 @@
         else {
           // Soft round flakes, with a faint blue edge so they show on white too.
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.ellipse(f.x, f.y, f.r, f.r * f.sq, f.tilt + f.phase * f.spin, 0, Math.PI * 2);
           ctx.fillStyle = "rgba(255,255,255," + f.a + ")";
           ctx.shadowColor = "rgba(62,123,157,0.8)";
           ctx.shadowBlur = 4;
